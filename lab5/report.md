@@ -1,0 +1,332 @@
+# Lab Report 5 - CS
+
+Student: Vasile Brinza
+
+---
+
+## Task 2.1. Key Generation and Message Encryption/Decryption Using the RSA Algorithm
+
+The chosen message is:
+
+```text
+m = Vasile Brinza
+```
+
+According to the problem statement note, the message was converted into a decimal numeric representation by concatenating the hexadecimal representations of its ASCII characters.
+
+### Numeric Representation of the Message
+
+- **ASCII:** `{86, 97, 115, 105, 108, 101, 32, 66, 114, 105, 110, 122, 97}`
+- **Hexadecimal:** `566173696c65204272696e7a61`
+- **Decimal:** `6843781546496675145595801729633`
+
+### Steps of the RSA Algorithm
+
+1. Convert the plaintext message `"Vasile Brinza"` into its ASCII codes, hexadecimal string, and decimal integer `m`.
+2. Generate two large random prime numbers, `pRSA` and `qRSA`, each 1024 bits long.
+3. Compute the modulus `nRSA = pRSA * qRSA` and verify that its bit length is at least 2048 bits.
+4. Compute Euler's totient function: `phiRSA = (pRSA - 1) * (qRSA - 1)`.
+5. Choose the public exponent `eRSA = 65537`, coprime to `phiRSA`.
+6. Compute the private exponent `dRSA`, the modular inverse of `eRSA` modulo `phiRSA`.
+7. Form the public key `{eRSA, nRSA}` and the private key `{dRSA, nRSA}`.
+8. Encrypt the message: `cRSA = m^eRSA mod nRSA`.
+9. Decrypt the ciphertext: `decryptedRSA = cRSA^dRSA mod nRSA`.
+10. Compare the recovered message with the original message.
+
+### Mathematica Code
+
+```wolfram
+(* Convert message to ASCII, Hexadecimal, and Decimal *)
+message = "Vasile Brinza";
+ascii = ToCharacterCode[message, "ASCII"];
+hex = StringJoin[IntegerString[#, 16, 2] & /@ ascii];
+m = FromDigits[ascii, 256];
+
+Print["Message: ", message];
+Print["ASCII: ", ascii];
+Print["Hexadecimal: ", hex];
+Print["Decimal: ", m];
+
+(* Generate two 1024-bit prime numbers *)
+pRSA = RandomPrime[{2^1023, 2^1024 - 1}];
+qRSA = RandomPrime[{2^1023, 2^1024 - 1}];
+
+(* Compute modulus and ensure n >= 2048 bits *)
+nRSA = pRSA * qRSA;
+While[IntegerLength[nRSA, 2] < 2048,
+  pRSA = RandomPrime[{2^1023, 2^1024 - 1}];
+  qRSA = RandomPrime[{2^1023, 2^1024 - 1}];
+  nRSA = pRSA * qRSA;
+];
+
+(* Compute Euler's totient *)
+phiRSA = (pRSA - 1) * (qRSA - 1);
+
+(* Public and private exponents *)
+eRSA = 65537;
+dRSA = PowerMod[eRSA, -1, phiRSA];
+
+(* Public and private keys *)
+publicKeyRSA = {eRSA, nRSA};
+privateKeyRSA = {dRSA, nRSA};
+
+(* Encryption and decryption *)
+cRSA = PowerMod[m, eRSA, nRSA];
+decryptedRSA = PowerMod[cRSA, dRSA, nRSA];
+
+(* Verification *)
+Print["n bit length: ", IntegerLength[nRSA, 2]];
+Print["Public key: ", publicKeyRSA];
+Print["Private key: ", privateKeyRSA];
+Print["Encrypted message: ", cRSA];
+Print["Decrypted message: ", decryptedRSA];
+Print["Successful decryption: ", decryptedRSA == m];
+```
+
+### Results
+
+- **Modulus `nRSA` bit length:** `2048` bits
+- **Public exponent (`eRSA`):** `65537`
+- **Modulus (`nRSA`):**
+  ```text
+  24644579039690806800909370827906490732745321814759546810953900438661926665862098644001244364369579835002609088141007499101567041087592346145843325185231001773869606924024575657905032201811033344894067495076609951568777477962027935077144594613261338031725365409129177598727691896535943381962287066618909298698163419189249845365679969243242944057989591681714299668523886983149198221725801315524816084720448975372102297307880871603572055017514358342047703771148015930047891531973935338264812176077887734822473979637398207230353449434549395740744601252521787322528482450977076882465891194904133891419591231208723837585677
+  ```
+- **Private exponent (`dRSA`):**
+  ```text
+  15313505229615770104726067842971695715543704171116362127996028008050866527517314541093774116151523561054232721918401031263455980807940905322141351168319607019504890409494679257776013951727279413218809384042674932598918553413303379772442426818985328420067321597814478834139307522508403227850683067792572796601499197419612375348753901082319137939348878707624248021082579980112896400389096862833647437307224535886926127722832460096301497538251099611423678892225176775693547797733014917270465362208167557456821591881356583211519798119089508383795868614735607639242233283041517574850257119803400527202194004057058029406837
+  ```
+- **Encrypted message (`cRSA`):**
+  ```text
+  5067747445414967243787760426342687246448570744375639350507591025771281687649491704688010880623280058333640915515265311379064016831041486886425992157297130595228479040424766802276737465699274060196187499408933946730829458761116137428279604768070093758757784036308897035023508234779730983000871391435320036144344733485536573176139229032947145387854016461478460058619180017171060308907076299872460694413436379472880519497071140448786031343837831581119549023933797656229404636679541198645538773307387503690461507241665555179027750588541100076681517502559912224054001998379737254063077671657988773156088753526223501428413
+  ```
+- **Decrypted message (`decryptedRSA`):** `6843781546496675145595801729633`
+- **Verification (`decryptedRSA == m`):** `True`
+
+The result confirms that the decrypted numeric message matches the original numeric message.
+
+---
+
+## Task 2.2. Key Generation and Message Encryption/Decryption Using the ElGamal Algorithm
+
+For this task, the prime parameter `p` and generator `g` specified in the problem statement were used:
+
+- `p` – the 2048-bit prime number provided in the problem statement;
+- `g = 2` – the generator provided in the problem statement.
+
+The same message and decimal numeric representation from Task 2.1 were used:
+
+```text
+m = 6843781546496675145595801729633
+```
+
+### Steps of the ElGamal Algorithm
+
+1.  Define the prime parameter `p` provided in the problem statement and the generator `g = 2`, then verify `p`'s bit length and primality.
+2.  Randomly generate the private key `x` in the range `[2, p - 2]`.
+3.  Compute the public key component: `y = g^x mod p`.
+4.  Form the public key `{p, g, y}` and private key `x`.
+5.  For encryption, randomly generate the ephemeral value `k` in the range `[2, p - 2]`.
+6.  Compute `c1 = g^k mod p`.
+7.  Compute `c2 = m * (y^k mod p) mod p`.
+8.  The ciphertext is the pair `{c1, c2}`.
+9.  For decryption, compute `sharedSecret = c1^x mod p`.
+10. Recover the message using the modular inverse: `decryptedElGamal = c2 * sharedSecret^(-1) mod p`.
+11. Compare the recovered message with the original message.
+
+### Mathematica Code
+
+```wolfram
+(* Prime parameter p (2048 bits) and generator g = 2 *)
+p = 3231700607131100730015351347782516336248805713348907517458843413926\
+980683413621000279205636264016468545855635793533081692882902308057347\
+262527355474246124574102620252791657297286270630032526342821314576693\
+141422365422094111134862999165747826803423055308634905063555771221918\
+789033272956969612974385624174123623722519734640269185579776797682301\
+462539793305801522685873076119753243646747585546071504389684494036613\
+049769781285429595865959756705128385213278446852292550456827287911372\
+009893187395914337417583782600027803497319855206060753323412260325468\
+4088120031105907484281003994966956119696956248629032338072839127039;
+
+g = 2;
+
+Print["Prime bit length: ", IntegerLength[p, 2]];
+Print["Is prime: ", PrimeQ[p]];
+
+(* Generate private and public keys *)
+x = RandomInteger[{2, p - 2}];
+y = PowerMod[g, x, p];
+
+publicKeyElGamal = {p, g, y};
+privateKeyElGamal = x;
+
+(* Generate random ephemeral key *)
+k = RandomInteger[{2, p - 2}];
+
+(* Encryption *)
+c1 = PowerMod[g, k, p];
+c2 = Mod[m * PowerMod[y, k, p], p];
+ciphertextElGamal = {c1, c2};
+
+(* Decryption *)
+sharedSecret = PowerMod[c1, x, p];
+decryptedElGamal = Mod[c2 * PowerMod[sharedSecret, -1, p], p];
+
+(* Verification *)
+Print["Public key: ", publicKeyElGamal];
+Print["Private key: ", privateKeyElGamal];
+Print["Ephemeral key: ", k];
+Print["Ciphertext: ", ciphertextElGamal];
+Print["Decrypted message: ", decryptedElGamal];
+Print["Successful decryption: ", decryptedElGamal == m];
+```
+
+### Results
+
+- **Parameter `p` bit length:** `2048` bits
+- **Primality check (`PrimeQ[p]`):** `True`
+- **Generator (`g`):** `2`
+- **Private key (`x`):**
+  ```text
+  4664600366638629889210279238952018047775762964686131678022339859272143615966947550518348516601494660346752546139924218373527102430626632053036559509336187245037773940217012816696143343889641333326575221879453574250098382503652585169675694802707587614533432699898087343038850565030732373467863385686113749643880671955446724818911349426304068432864490867550089108870860550575864280610209073100787143008712663935425391576859992172221108445365215580842117819511003073268357397317883596654889855052679407168040122405696481642378255546860545495146811701545569399661405141585587783523686499105979305466410318658650616996935
+  ```
+- **Public key component (`y`):**
+  ```text
+  24251006279828922119924934952358782056675983584628393799956733843535986789741309045373673955692128929419906109820577384339800942632488575846969212143271907931787889619204504639046354070408256086037397948569395228458402402886740973387153192013829685453813428958063257046879269502535435606550017915766211867642819779599952021201362132361779474348630702255498735466817061099033470141053660194940230859999770226316911884197016120417251971710648678932814849267162567405315480173320321511362366001969276001701735355277029951960687700762282244676955683665135081744795389893327562090578182516060047105242099017566062445456737
+  ```
+- **Ephemeral key (`k`):**
+  ```text
+  2337629408345842843260771921397796782453567143606983482582644282926080819782677706417792781714333198096202560422970645264372866098858123477403030938620949738447158567299895875176523502695679063857948358794866839272903590226904600562035972070981892771182614398461196885395981056403674281202725869350153954045973506211497485317561937094142994508954137695476197688390608506545711883357845324897768707927355265829093500181685570119967928713763879684865877557797366477337595818743002682293046007153377613985198425217886975076245607970340800004915173691082368495871205765853636332401250303893626716757967359633209516496195
+  ```
+- **Ciphertext component `c1`:**
+  ```text
+  17224217798727169316962042345942997195755457738119967391162996434454263419710698777661298688581694845269967057797171854919826950581234236129163148157066573333203509840589010149953525823483859623351285922712207090552856646109687308405913662519464244674725118720356092893380472246163984043393344900075578156258537674862331145093535175758937113554880949331567688992206205900852459513186154491610365004753519661773321772073582722782460419620971365748626417321771348836929691195529775938250653342563410619394802710393240053159021980690079601925590930539276850840592442123689304939505257570660338738837136354507477568295622
+  ```
+- **Ciphertext component `c2`:**
+  ```text
+  27737647415220999294349414232937101860344546129678782016668322823241790600158822623887217168852123488440269720737792737298338592630887923164566803776210202528495331139298726950418589472955325289767581088480515183059384180580129506162146323748671057016546058129137697122208624089374671048774825667326475710186099252785058005101883484724841360170040813832517713514839718504586657727276215287643382915512069603083333010812309330506657938563207417965251591614256097082091976368316543414420148282503115306240932355769994891652197228309516395398928304725185569810309945779323056075783845631873102200878001808317177827155315
+  ```
+- **Decrypted message (`decryptedElGamal`):** `6843781546496675145595801729633`
+- **Verification (`decryptedElGamal == m`):** `True`
+
+The result confirms that the decrypted numeric message matches the original numeric message.
+
+---
+
+## Task 3. Diffie-Hellman Key Exchange Between Alice and Bob Using AES with a 256-Bit Key
+
+For the key exchange, the prime parameter `p` and generator `g` specified in Task 2.2 were used:
+
+- `p` – the 2048-bit prime number provided in the problem statement;
+- `g = 2`.
+
+### Steps of the Diffie-Hellman Algorithm
+
+1.  Alice randomly generates secret number `a` in `[2, p - 2]`.
+2.  Bob randomly generates secret number `b` in `[2, p - 2]`.
+3.  Alice computes public value `A = g^a mod p`.
+4.  Bob computes public value `B = g^b mod p`.
+5.  Alice and Bob exchange their public values `A` and `B`.
+6.  Alice computes shared secret `KA = B^a mod p`.
+7.  Bob computes shared secret `KB = A^b mod p`.
+8.  Verify that `KA == KB`.
+9.  Derive a 256-bit (32-byte) AES key from the shared secret by applying the SHA-256 hash function.
+10. Use the AES-256 key to encrypt and decrypt a test message (`"Hello Bob! This is a secret message."`).
+
+### Mathematica Code - Key Exchange
+
+```wolfram
+(* Alice generates private number *)
+a = RandomInteger[{2, p - 2}];
+
+(* Bob generates private number *)
+b = RandomInteger[{2, p - 2}];
+
+(* Alice and Bob calculate public values *)
+A = PowerMod[g, a, p];
+B = PowerMod[g, b, p];
+
+(* Alice and Bob calculate shared secret *)
+KA = PowerMod[B, a, p];
+KB = PowerMod[A, b, p];
+
+(* Verify shared secret *)
+Print["Alice's public value: ", A];
+Print["Bob's public value: ", B];
+Print["Alice's shared secret: ", KA];
+Print["Bob's shared secret: ", KB];
+Print["Shared secrets match: ", KA == KB];
+```
+
+### Key Exchange Results
+
+- **Alice's public value (`A`):**
+  ```text
+  11939125136332048996621598578467039427660063378877071658943013532360211469921292299842917694883634007467868188832808877226250994163586378981354518282915444190427921600332940590891582472782051634322737101701247580834359521238004603702300257977441029181345842047495172750224955122206390727151350987163783952279026621698058753679382940720533182899438457359320352700631862823881039588386034731241679719837371592491892379067288241344207955557895968620532009819608055696747143084955008333196282155675459709311416884906334110186380120090363482594975534333908189874992773085992106574289296344925535394838296924257715188124083
+  ```
+- **Bob's public value (`B`):**
+  ```text
+  20330859302424154925101325134811127729188115304913509550261236667161622023164111561973864708215491828249762092029663170328400135605272412595442061950590509150944769023325770252947049507708218678667784244683025472187013101514612654349348507217642414305856363728366662753302742004666443707242927122214122520907732102062931672074522303220750070483676991840178634638004559711061224340402098065868791572953048057012806426879032404100480271754827192361335399419248186298818666491489716740276725384568851935167265653958567284444253344740144211792302091872658350347534972278435029196520082016043075651249279431312265191454644
+  ```
+- **Shared secret (`KA == KB`):**
+  ```text
+  2106861320308093414311188501741769506408644090286025955745594654236707358042142129908829630176968446399316622269976891072638078102737566101487451270361662741049889839345006631471721363018656266310251818131172261532181493280650863602700775987247641529453156417685042616525238081446659141819749277044528056646749340873931109082640192627650916707316569525698325458893478205328613545451580640564471827076814668875125398258623379646506836383910794045483442838821551220036058840085433079182101265933182844020356453439962776448194549229380008154523401496284566724743759732097558771135269520548960995704705484276366366399288
+  ```
+- **Verification (`KA == KB`):** `True`
+
+### Mathematica Code - AES-256 Key Derivation and Encryption/Decryption Test
+
+```wolfram
+(* Convert shared secret to string for hashing *)
+sharedSecretString = IntegerString[KA, 10];
+
+(* Generate SHA-256 hash *)
+keyHash = Hash[sharedSecretString, "SHA256"];
+
+(* Convert hash to 32-byte (256-bit) key *)
+aesKeyBytes = IntegerDigits[keyHash, 256, 32];
+
+(* Create AES-256 symmetric key *)
+aesKey = GenerateSymmetricKey[
+  ByteArray[aesKeyBytes],
+  Method -> "AES256"
+];
+
+(* Example plaintext *)
+plaintext = "Hello Bob! This is a secret message.";
+
+(* Encrypt and decrypt using the same AES-256 key *)
+encryptedMessage = Encrypt[aesKey, plaintext];
+decryptedMessage = Decrypt[aesKey, encryptedMessage];
+
+(* Verification *)
+Print["AES cipher: ", aesKey["Cipher"]];
+Print["AES key size: ", aesKey["KeySize"]];
+Print["Alice and Bob have the same key: ", KA == KB];
+Print["Encrypted message: ", encryptedMessage];
+Print["Decrypted message: ", decryptedMessage];
+Print["Successful decryption: ", decryptedMessage == plaintext];
+```
+
+### AES-256 Results
+
+- **Algorithm (`Cipher`):** `AES256`
+- **Block Mode:** `CBC`
+- **Key size (`KeySize`):** `256` bits
+- **Original message (`plaintext`):** `Hello Bob! This is a secret message.`
+- **Initialization Vector (IV bytes):** `{6, 74, 179, 152, 68, 254, 8, 204, 221, 25, 140, 72, 240, 46, 19, 108}`
+- **Encrypted data (48 bytes):** `{3, 11, 216, 220, 77, 164, 157, 16, 81, 66, 237, 112, 164, 209, 60, 2, 206, 8, 206, 250, 113, 229, 40, 72, 203, 45, 224, 131, 134, 97, 138, 184, 214, 34, 83, 23, 208, 163, 162, 191, 63, 190, 220, 81, 117, 33, 197, 95}`
+- **Decrypted message (`decryptedMessage`):** `Hello Bob! This is a secret message.`
+- **Verification (`decryptedMessage == plaintext`):** `True`
+
+The result confirms that the decrypted message matches the original message and that the AES-256 key derived from the shared secret works properly for encryption and decryption.
+
+---
+
+## Conclusion
+
+Tasks 1, 2.1, 2.2, and 3 were completed, with all cryptographic algorithms implemented and verified in Wolfram Mathematica:
+
+- **Task 1:** Theoretical study of public-key cryptography principles on ELSE.
+- **Task 2.1 (RSA):** Generated a 2048-bit modulus `nRSA` from two 1024-bit primes, encrypted the numeric message `m = 6843781546496675145595801729633` (`"Vasile Brinza"`), and recovered the original integer (`True`).
+- **Task 2.2 (ElGamal):** Used the provided 2048-bit prime `p` and generator `g = 2` to generate keys, compute the ciphertext pair `{c1, c2}`, and successfully decrypt the message (`True`).
+- **Task 3 (Diffie-Hellman + AES-256):** Alice and Bob independently computed the identical 2048-bit shared secret `KA == KB`, derived a 256-bit AES key via SHA-256, and verified encryption and decryption of the test message (`True`).
